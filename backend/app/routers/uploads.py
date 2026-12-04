@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import os
+import mimetypes
 import uuid
 from pathlib import Path
 
@@ -34,6 +34,10 @@ async def upload_image(
     current_user: dict = Depends(get_current_user),
 ):
     content_type = (file.content_type or "").lower()
+    if content_type in ("", "application/octet-stream") and file.filename:
+        guessed, _ = mimetypes.guess_type(file.filename)
+        if guessed:
+            content_type = guessed.lower()
     if content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

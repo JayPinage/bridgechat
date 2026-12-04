@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 import '../../../auth/domain/entities/user_entity.dart';
@@ -38,12 +40,18 @@ final class ChatRoomMessageSent extends ChatRoomEvent {
 }
 
 final class ChatRoomImageSent extends ChatRoomEvent {
-  const ChatRoomImageSent(this.filePath);
+  const ChatRoomImageSent({
+    required this.bytes,
+    required this.fileName,
+    this.filePath,
+  });
 
-  final String filePath;
+  final Uint8List bytes;
+  final String fileName;
+  final String? filePath;
 
   @override
-  List<Object?> get props => [filePath];
+  List<Object?> get props => [bytes, fileName, filePath];
 }
 
 final class ChatRoomRetryMessageRequested extends ChatRoomEvent {

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 enum MessageType { text, image }
@@ -14,6 +16,8 @@ class MessageEntity extends Equatable {
     this.messageType = MessageType.text,
     this.mediaUrl,
     this.localImagePath,
+    this.localImageBytes,
+    this.localFileName,
     this.status = MessageDeliveryStatus.sent,
     this.tempId,
   });
@@ -25,6 +29,8 @@ class MessageEntity extends Equatable {
   final MessageType messageType;
   final String? mediaUrl;
   final String? localImagePath;
+  final Uint8List? localImageBytes;
+  final String? localFileName;
   final MessageDeliveryStatus status;
   final String? tempId;
   final DateTime createdAt;
@@ -33,6 +39,8 @@ class MessageEntity extends Equatable {
     String? id,
     String? mediaUrl,
     String? localImagePath,
+    Uint8List? localImageBytes,
+    String? localFileName,
     MessageDeliveryStatus? status,
   }) {
     return MessageEntity(
@@ -43,6 +51,8 @@ class MessageEntity extends Equatable {
       messageType: messageType,
       mediaUrl: mediaUrl ?? this.mediaUrl,
       localImagePath: localImagePath ?? this.localImagePath,
+      localImageBytes: localImageBytes ?? this.localImageBytes,
+      localFileName: localFileName ?? this.localFileName,
       status: status ?? this.status,
       tempId: tempId,
       createdAt: createdAt,
@@ -58,6 +68,8 @@ class MessageEntity extends Equatable {
     messageType,
     mediaUrl,
     localImagePath,
+    localImageBytes,
+    localFileName,
     status,
     tempId,
     createdAt,

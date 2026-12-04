@@ -139,6 +139,8 @@ class ChatRoomBloc extends Bloc<ChatRoomEvent, ChatRoomState> {
       content: '',
       messageType: MessageType.image,
       localImagePath: event.filePath,
+      localImageBytes: event.bytes,
+      localFileName: event.fileName,
       status: MessageDeliveryStatus.pending,
       tempId: tempId,
       createdAt: DateTime.now().toUtc(),
@@ -165,7 +167,7 @@ class ChatRoomBloc extends Bloc<ChatRoomEvent, ChatRoomState> {
 
     if (target.messageType == MessageType.image &&
         target.mediaUrl == null &&
-        target.localImagePath != null) {
+        target.localImageBytes != null) {
       await _uploadAndSendImage(target, emit);
     } else {
       await _dispatchMessage(target, emit);
@@ -178,7 +180,8 @@ class ChatRoomBloc extends Bloc<ChatRoomEvent, ChatRoomState> {
   ) async {
     try {
       final mediaUrl = await messageRepository.uploadImage(
-        optimistic.localImagePath!,
+        bytes: optimistic.localImageBytes!,
+        filename: optimistic.localFileName ?? 'image.jpg',
       );
       final withMedia = optimistic.copyWith(mediaUrl: mediaUrl);
       _replaceMessage(optimistic.id, withMedia, emit);

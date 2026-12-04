@@ -40,20 +40,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ── Static Uploads ───────────────────────────────────────────────────────────
-Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
-app.mount(
-    f"/{settings.upload_dir}",
-    StaticFiles(directory=settings.upload_dir),
-    name="uploads",
-)
-
 # ── Routers ──────────────────────────────────────────────────────────────────
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(chats.router)
 app.include_router(uploads.router)
 app.include_router(ws.router)
+
+# ── Static Uploads (mounted AFTER uploads router so POST /uploads/image works) ──
+Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
+app.mount(
+    f"/{settings.upload_dir}",
+    StaticFiles(directory=settings.upload_dir),
+    name="uploads",
+)
 
 
 # ── Global error handler ────────────────────────────────────────────────────

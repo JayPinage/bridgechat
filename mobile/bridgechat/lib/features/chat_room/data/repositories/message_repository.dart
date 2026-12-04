@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../../../core/network/dio_client.dart';
@@ -39,16 +41,32 @@ class MessageRepository {
     return MessageModel.fromJson(response.data!);
   }
 
-  Future<String> uploadImage(String filePath) async {
+  Future<String> uploadImage({
+    required Uint8List bytes,
+    required String filename,
+  }) async {
+    final safeName = filename.isNotEmpty ? filename : 'image.jpg';
+    final mediaType = _imageMediaType(safeName);
     final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(filePath),
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: safeName,
+        contentType: mediaType,
+      ),
     });
     final response = await _dioClient.dio.post<Map<String, dynamic>>(
       '/uploads/image',
       data: formData,
-      options: Options(contentType: 'multipart/form-data'),
     );
     return response.data!['url'] as String;
+  }
+
+  DioMediaType _imageMediaType(String filePath) {
+    final lower = filePath.toLowerCase();
+    if (lower.endsWith('.png')) return DioMediaType('image', 'png');
+    if (lower.endsWith('.webp')) return DioMediaType('image', 'webp');
+    if (lower.endsWith('.gif')) return DioMediaType('image', 'gif');
+    return DioMediaType('image', 'jpeg');
   }
 
   Future<void> markReadRest(String chatId) async {

@@ -75,9 +75,16 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
       imageQuality: 85,
       maxWidth: 1600,
     );
-    if (picked != null && mounted) {
-      _roomBloc.add(ChatRoomImageSent(picked.path));
-    }
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    _roomBloc.add(
+      ChatRoomImageSent(
+        bytes: bytes,
+        fileName: picked.name,
+        filePath: picked.path,
+      ),
+    );
   }
 
   @override

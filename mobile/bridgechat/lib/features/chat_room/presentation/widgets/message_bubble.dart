@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,10 +100,9 @@ class _ImageContent extends StatelessWidget {
     final isUploading = message.status == MessageDeliveryStatus.pending;
     Widget imageWidget;
 
-    if (message.localImagePath != null &&
-        File(message.localImagePath!).existsSync()) {
-      imageWidget = Image.file(
-        File(message.localImagePath!),
+    if (message.localImageBytes != null) {
+      imageWidget = Image.memory(
+        message.localImageBytes!,
         width: 220,
         height: 220,
         fit: BoxFit.cover,
